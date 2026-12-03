@@ -2,7 +2,7 @@
   "name": "@lafourmiliere-benevolat/renovate-config",
   "version": "0.0.1",
   "scripts": {
-    "test": "renovate-config-validator --strict default.json shared.json"
+    "test": "renovate-config-validator --strict default.json shared.json automerge.json"
   },
   "devDependencies": {
     "renovate": "44.176.1"

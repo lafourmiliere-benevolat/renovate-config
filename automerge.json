@@ -1,0 +1,13 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Opt-in; list it after `shared` in `extends`, or `shared`'s digest grouping wins. Merges CI and pre-commit tooling updates (GitHub Actions, including deploy workflows, and hooks) once CI is green, in one PR separate from the rest. Needs, in the repo: Renovate as a bypass actor of the PR-approval ruleset, and `allow_auto_merge` on. Without them these PRs wait for a human approval like any other.",
+  "packageRules": [
+    {
+      "matchManagers": ["github-actions", "pre-commit"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
+      "groupName": "CI and hook tooling",
+      "groupSlug": "ci-tooling",
+      "automerge": true
+    }
+  ]
+}
