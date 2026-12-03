@@ -29,9 +29,14 @@
       "groupSlug": "all-minor-patch"
     },
     {
-      "description": "Let a release sit before we propose it. config:best-practices only applies a cooldown to npm (security:minimumReleaseAgeNpm), and most of what we track is terraform providers, GitHub Action digests and .tool-versions releases. Security updates bypass this, and anything urgent can be forced from the Dependency Dashboard.",
+      "description": "Let a release sit before we propose it. config:best-practices only applies a cooldown to npm (security:minimumReleaseAgeNpm); this covers every other datasource. Security updates bypass this, and anything urgent can be forced from the Dependency Dashboard.",
       "matchDatasources": ["*"],
       "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Container registries publish no release dates, and Renovate 42+ holds a release with no date forever. Without this rule Docker tag and digest updates never open a PR; they are the only updates with no cooldown.",
+      "matchDatasources": ["docker"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
     },
     {
       "description": "OpenTofu/Terraform version is governed by .tool-versions; do not bump required_version blocks independently.",
@@ -45,55 +50,20 @@
       "matchPackageNames": ["/^hashicorp//"]
     },
     {
-      "groupName": "bun",
-      "matchDatasources": ["npm", "github-releases", "docker"],
-      "matchPackageNames": ["bun", "oven-sh/bun", "/(^|/)oven/bun$/"]
-    },
-    {
-      "groupName": "ruby",
-      "matchDatasources": ["ruby-version"]
-    },
-    {
-      "description": "Keep the whole Vite+ toolchain version in one PR: the `vp` pin in .tool-versions (github-releases voidzero-dev/vite-plus), the `vite-plus` npm devDep, and the `@voidzero-dev/vite-plus-core` package aliased by the `overrides.vite` entry. These are the same version expressed three ways; bumping them in separate PRs makes the standalone-vite/core Plugin types diverge (vp check TS2321/TS2769) and mismatches rolldown's native binding.",
+      "description": "Keep the whole Vite+ toolchain version in one PR: the `vite-plus` npm devDep and the `@voidzero-dev/vite-plus-core` package aliased by the `overrides.vite` entry. They are the same version expressed two ways; bumping them in separate PRs makes the standalone-vite/core Plugin types diverge (vp check TS2321/TS2769) and mismatches rolldown's native binding.",
       "groupName": "vite-plus",
-      "matchPackageNames": ["voidzero-dev/vite-plus", "vite-plus", "@voidzero-dev/vite-plus-core"]
+      "matchPackageNames": ["vite-plus", "@voidzero-dev/vite-plus-core"]
     }
   ],
   "customManagers": [
     {
       "customType": "regex",
-      "description": "prek (no asdf plugin upstream)",
+      "description": "prek in .tool-versions (the asdf manager has no prek plugin; mise.toml is covered by the mise manager)",
       "managerFilePatterns": ["/(^|/)\\.tool-versions$/"],
       "matchStrings": ["(?m)^prek (?<currentValue>\\S+)$"],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "j178/prek",
       "extractVersionTemplate": "^v?(?<version>.+)$"
-    },
-    {
-      "customType": "regex",
-      "description": "vite-plus (no asdf plugin upstream)",
-      "managerFilePatterns": ["/(^|/)\\.tool-versions$/"],
-      "matchStrings": ["(?m)^vp (?<currentValue>\\S+)$"],
-      "datasourceTemplate": "github-releases",
-      "depNameTemplate": "voidzero-dev/vite-plus",
-      "extractVersionTemplate": "^v?(?<version>.+)$"
-    },
-    {
-      "customType": "regex",
-      "description": "git-cliff (no asdf plugin upstream)",
-      "managerFilePatterns": ["/(^|/)\\.tool-versions$/"],
-      "matchStrings": ["(?m)^git-cliff (?<currentValue>\\S+)$"],
-      "datasourceTemplate": "github-releases",
-      "depNameTemplate": "orhun/git-cliff",
-      "extractVersionTemplate": "^v?(?<version>.+)$"
-    },
-    {
-      "customType": "regex",
-      "description": "bun via package.json `packageManager` field (Renovate's npm manager skips bun here — verified against renovate main 2026-05-20)",
-      "managerFilePatterns": ["/(^|/)package\\.json$/"],
-      "matchStrings": ["\"packageManager\"\\s*:\\s*\"bun@(?<currentValue>[^\"]+)\""],
-      "datasourceTemplate": "npm",
-      "depNameTemplate": "bun"
     }
   ]
 }
